@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Dictionary</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+
+
+<body>
+    <header class="header">
+        <!-- ХЕДЕР -->
+        <div class="header-container">
+            <!-- ЛОГОТИП -->
+            <a href="/" class="logo">
+                <i class="fas fa-book-open logo-icon"></i>
+                <span class="logo-text">English Dictionary</span>
+            </a>
+            
+            <!-- МЕНЮ И ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ -->
+            <div class="user-menu">
+                <nav class="nav-menu">
+                    <div class="nav-item">
+                        <a href="/" class="nav-link active">
+                            <i class="fas fa-home"></i>
+                            <span>Главная</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Уроки</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-gamepad"></i>
+                            <span>Тесты</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-star"></i>
+                            <span>Избранное</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Прогресс</span>
+                        </a>
+                    </div>
+                </nav>
+                
+                <!-- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ -->
+                <div class="user-profile" id="user-profile">
+                    <div class="user-avatar">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Kam" alt="Аватар">
+                    </div>
+                    <span class="user-name">Кам</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+</header>
+
+
+
+
+    <div class="container">
+        <!-- ЛЕВАЯ КОЛОНКА - КАТЕГОРИИ -->
+        <div class="left-column">
+            <div class="section-title">
+                <i class="fas fa-folder-open"></i>
+                Слова по категориям
+            </div>
+            
+            <!-- СПИСОК КАТЕГОРИЙ -->
+            <div class="categories-list">
+                <div class="category-item active" data-category="all">
+                    <span class="category-icon"><i class="fas fa-star"></i></span>
+                    <span class="category-name">Все слова</span>
+                </div>
+                <div class="category-item" data-category="food">
+                    <span class="category-icon"><i class="fas fa-utensils"></i></span>
+                    <span class="category-name">Еда</span>
+                </div>
+                <div class="category-item" data-category="animals">
+                    <span class="category-icon"><i class="fas fa-paw"></i></span>
+                    <span class="category-name">Животные</span>
+                </div>
+                <div class="category-item" data-category="verbs">
+                    <span class="category-icon"><i class="fas fa-running"></i></span>
+                    <span class="category-name">Глаголы</span>
+                </div>
+                <div class="category-item" data-category="adjectives">
+                    <span class="category-icon"><i class="fas fa-palette"></i></span>
+                    <span class="category-name">Прилагательные</span>
+                </div>
+                <div class="category-item" data-category="basics">
+                    <span class="category-icon"><i class="fas fa-book"></i></span>
+                    <span class="category-name">Основы</span>
+                </div>
+                <div class="category-item" data-category="home">
+                    <span class="category-icon"><i class="fas fa-home"></i></span>
+                    <span class="category-name">Дом</span>
+                </div>
+                <div class="category-item" data-category="nature">
+                    <span class="category-icon"><i class="fas fa-tree"></i></span>
+                    <span class="category-name">Природа</span>
+                </div>
+            </div>
+            
+            <!-- СЛОВА ВЫБРАННОЙ КАТЕГОРИИ -->
+            <div class="section-title">
+                <i class="fas fa-list"></i>
+                Слова в категории
+            </div>
+            <div class="category-words" id="category-words">
+                {% for word in words %}
+                    <a href="/word/{{ word.id }}"
+                        class="category-word-item"
+                        data-id="{{ word.id }}"
+                        data-category="{{ word.category }}">
+                        <div class="category-word-english">{{ word.english }}</div>
+                        <div class="category-word-translation">{{ word.translation }}</div>
+                    </a>
+                {% endfor %}
+            </div>
+            
+            <!-- СТАТИСТИКА -->
+            <div class="stats-bar">
+                <div class="stats-text">
+                    Всего слов: <span class="stats-number" id="total-words">{{ words|length }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ПРАВАЯ КОЛОНКА - АЛФАВИТНЫЙ СЛОВАРЬ -->
+        <div class="right-column">
+            <div class="section-title">
+                <i class="fas fa-sort-alpha-down"></i>
+                Словарь по алфавиту
+            </div>
+            
+            <!-- ПОИСК -->
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" id="search-input" placeholder="Поиск слова...">
+            </div>
+            
+            <!-- АЛФАВИТ -->
+            <div class="alphabet-nav" id="alphabet-nav">
+                {% for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' %}
+                <button class="letter-btn" data-letter="{{ letter }}">{{ letter }}</button>
+                {% endfor %}
+                <button class="letter-btn active" data-letter="all">ALL</button>
+            </div>
+            
+            <!-- СЕТКА СЛОВ -->
+            <div class="words-grid" id="words-grid">
+                {% for word in words %}
+                <a href="/word/{{ word.id }}" class="word-card" data-id="{{ word.id }}" data-english="{{ word.english|lower }}" data-category="{{ word.category }}">
+                    <div class="word-header">
+                        <div class="word-english-card">{{ word.english }}</div>
+                        <span class="word-category">{{ word.category }}</span>
+                    </div>
+                    <div class="word-translation-card">{{ word.translation }}</div>
+                    {% if word.transcription %}
+                    <div class="word-transcription">{{ word.transcription }}</div>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ЭЛЕМЕНТЫ DOM
+        const searchInput = document.getElementById('search-input');
+        const wordsGrid = document.getElementById('words-grid');
+        const categoryWords = document.getElementById('category-words');
+        const wordCards = document.querySelectorAll('.word-card');
+        const categoryWordItems = document.querySelectorAll('.category-word-item');
+        const letterButtons = document.querySelectorAll('.letter-btn');
+        const categoryItems = document.querySelectorAll('.category-item');
+        
+        let currentLetter = 'all';
+        let currentCategory = 'all';
+        
+        // ИНИЦИАЛИЗАЦИЯ
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Словарь загружен');
+        });
+        
+        // ПОИСК СЛОВ
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            
+            // Фильтруем слова справа
+            wordCards.forEach(function(card) {
+                const english = card.getAttribute('data-english');
+                const translation = card.querySelector('.word-translation-card').textContent.toLowerCase();
+                
+                if (english.includes(query) || translation.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Фильтруем слова слева
+            categoryWordItems.forEach(function(item) {
+                const english = item.querySelector('.category-word-english').textContent.toLowerCase();
+                const translation = item.querySelector('.category-word-translation').textContent.toLowerCase();
+                
+                if (english.includes(query) || translation.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // ФИЛЬТРАЦИЯ ПО БУКВЕ
+        letterButtons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                const letter = this.getAttribute('data-letter');
+                currentLetter = letter;
+                
+                // Сбрасываем поиск
+                searchInput.value = '';
+                
+                // Сбрасываем категорию
+                categoryItems.forEach(function(item) {
+                    item.classList.remove('active');
+                });
+                categoryItems[0].classList.add('active');
+                currentCategory = 'all';
+                
+                // Показываем все слова в левой колонке
+                categoryWordItems.forEach(function(item) {
+                    item.style.display = 'block';
+                });
+                
+                // Обновляем активную букву
+                letterButtons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Фильтруем слова справа
+                if (letter === 'all') {
+                    wordCards.forEach(function(card) {
+                        card.style.display = 'block';
+                    });
+                } else {
+                    const lowerLetter = letter.toLowerCase();
+                    wordCards.forEach(function(card) {
+                        const english = card.getAttribute('data-english');
+                        if (english.startsWith(lowerLetter)) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        });
+        
+        // ФИЛЬТРАЦИЯ ПО КАТЕГОРИИ
+        categoryItems.forEach(function(item) {
+            item.addEventListener('click', function() {
+                const category = this.getAttribute('data-category');
+                currentCategory = category;
+                
+                // Сбрасываем поиск
+                searchInput.value = '';
+                
+                // Сбрасываем алфавит
+                letterButtons.forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                letterButtons[letterButtons.length - 1].classList.add('active');
+                currentLetter = 'all';
+                
+                // Обновляем активную категорию
+                categoryItems.forEach(function(c) {
+                    c.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Фильтруем слова справа
+                if (category === 'all') {
+                    wordCards.forEach(function(card) {
+                        card.style.display = 'block';
+                    });
+                } else {
+                    wordCards.forEach(function(card) {
+                        const cardCategory = card.getAttribute('data-category');
+                        if (cardCategory === category) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                }
+                
+                // Фильтруем слова слева
+                if (category === 'all') {
+                    categoryWordItems.forEach(function(item) {
+                        item.style.display = 'block';
+                    });
+                } else {
+                    categoryWordItems.forEach(function(item) {
+                        const itemCategory = item.getAttribute('data-category');
+                        if (itemCategory === category) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        });
+        
+        // КЛИК ПО СЛОВУ - ПОДСВЕТКА
+        wordCards.forEach(function(card) {
+            card.addEventListener('click', function() {
+                const wordId = this.getAttribute('data-id');
+                
+                // Убираем подсветку у всех
+                wordCards.forEach(function(c) {
+                    c.style.borderColor = 'transparent';
+                });
+                categoryWordItems.forEach(function(i) {
+                    i.style.background = '#f8f9fa';
+                });
+                
+                // Подсвечиваем выбранное слово
+                this.style.borderColor = '#4f46e5';
+                const categoryItem = document.querySelector('.category-word-item[data-id="' + wordId + '"]');
+                if (categoryItem) {
+                    categoryItem.style.background = '#e0e7ff';
+                }
+            });
+        });
+        
+        categoryWordItems.forEach(function(item) {
+            item.addEventListener('click', function() {
+                const wordId = this.getAttribute('data-id');
+                
+                // Убираем подсветку у всех
+                categoryWordItems.forEach(function(i) {
+                    i.style.background = '#f8f9fa';
+                });
+                wordCards.forEach(function(c) {
+                    c.style.borderColor = 'transparent';
+                });
+                
+                // Подсвечиваем выбранное слово
+                this.style.background = '#e0e7ff';
+                const wordCard = document.querySelector('.word-card[data-id="' + wordId + '"]');
+                if (wordCard) {
+                    wordCard.style.borderColor = '#4f46e5';
+                }
+            });
+        });
+    </script>
+
+
+
+
+    <!-- ФУТЕР -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-content">
+            <!-- КОЛОНКА 1: ЛОГО И ОПИСАНИЕ -->
+            <div class="footer-column">
+                <div class="footer-logo">
+                    <i class="fas fa-book-open footer-logo-icon"></i>
+                    <span class="footer-logo-text">English Dictionary</span>
+                </div>
+                <p class="footer-description">Интерактивный словарь для эффективного изучения английского. Учите слова по категориям, отслеживайте прогресс и улучшайте свой английский каждый день!
+                    <br><br>Начните свой путь к свободному владению языком уже сегодня — это проще, чем кажется!</p>
+                
+                <div class="social-section">
+                    <div class="social-title">Следите за обновлениями:</div>
+                    <div class="social-links">
+                        <a href="#" class="social-icon" title="Telegram канал">
+                            <i class="fab fa-telegram"></i>
+                        </a>
+                        <a href="#" class="social-icon" title="VK группа">
+                            <i class="fab fa-vk"></i>
+                        </a>
+                        <a href="#" class="social-icon" title="YouTube уроки">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="mailto:support@english-dict.ru" class="social-icon" title="Написать на почту">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- КОЛОНКА 2: КОНТАКТЫ И СТАТИСТИКА -->
+            <div class="footer-column-contacts">
+                <h3 class="contact-title"><i class="fas fa-headset"></i> Свяжитесь с нами</h3>
+                <ul class="contact-info">
+                    <li class="contact-item">
+                        <i class="fas fa-envelope contact-icon"></i>
+                        <div class="contact-text">
+                            <div class="contact-label">Email для связи</div>
+                            <div class="contact-value">blobbyfish@yandex.ru</div>
+                        </div>
+                    </li>
+                    <li class="contact-item">
+                        <i class="fab fa-telegram contact-icon"></i>
+                        <div class="contact-text">
+                            <div class="contact-label">Telegram разработчика</div>
+                            <div class="contact-value">@pasty_dyal</div>
+                        </div>
+                    </li>
+                    <li class="contact-item">
+                        <i class="fas fa-clock contact-icon"></i>
+                        <div class="contact-text">
+                            <div class="contact-label">Время работы</div>
+                            <div class="contact-value">Пн-Вс: 10:00-22:00</div>
+                        </div>
+                    </li>
+                    <li class="contact-item">
+                        <i class="fas fa-bug contact-icon"></i>
+                        <div class="contact-text">
+                            <div class="contact-label">Нашли ошибку?</div>
+                            <div class="contact-value">Сообщите нам!</div>
+                        </div>
+                    </li>
+                </ul>
+                
+                <div class="stats-section">
+                    <div class="stats-title">
+                        <i class="fas fa-chart-line"></i> Статистика проекта
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">{{ words|length }}+</div>
+                            <div class="stat-label">слов в базе</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">10+</div>
+                            <div class="stat-label">категорий</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-label">доступ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- КОЛОНКА 3: ПОДПИСКА И СОВЕТ -->
+            <div class="footer-column newsletter-section">
+                <div class="newsletter">
+                    <div class="newsletter-title">
+                        <i class="fas fa-bell"></i> Уведомления о новых словах
+                    </div>
+                    <input type="email" class="newsletter-input" placeholder="Ваш email для уведомлений">
+                    <button class="newsletter-btn">
+                        <i class="fas fa-paper-plane"></i> Подписаться
+                    </button>
+                </div>
+                
+                <div class="footer-tip">
+                    <i class="fas fa-lightbulb"></i> <strong>Совет:</strong> Добавляйте по 10 слов в день для лучшего запоминания!
+                </div>
+            </div>
+        </div>
+        
+        <!-- НИЖНИЙ БЛОК -->
+        <div class="footer-bottom">
+            <p class="copyright">
+                <i class="far fa-copyright"></i> 2025 English Dictionary v1.0
+            </p>
+            <div class="footer-legal">
+                <a href="#"><i class="fas fa-shield-alt"></i> Безопасность</a>
+                <a href="#"><i class="fas fa-user-lock"></i> Конфиденциальность</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Помощь</a>
+                <a href="#"><i class="fas fa-code"></i> Разработчикам</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+
+
+
+</html>

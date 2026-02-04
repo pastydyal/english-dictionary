@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ word.english }} - English Dictionary</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* СТИЛИ ДЛЯ СТРАНИЦЫ СЛОВА */
+        .word-detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #e54646;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: rgba(229, 70, 70, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            background: rgba(229, 70, 70, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        .word-header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .word-main-info {
+            flex: 1;
+        }
+        
+        .word-title {
+            font-size: 48px;
+            color: #482d2d;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .word-transcription {
+            font-size: 24px;
+            color: #967171;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+        
+        .word-translation {
+            font-size: 32px;
+            color: #e54646;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+        
+        .word-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .word-tag {
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .tag-category {
+            background: #ffe0e0;
+            color: #e54646;
+        }
+        
+        .tag-pos {
+            background: #e0f2fe;
+            color: #a10303;
+        }
+        
+        .word-image {
+            width: 300px;
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+        
+        .word-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .word-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        .word-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card-title {
+            font-size: 22px;
+            color: #482d2d;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: #e54646;
+        }
+        
+        .examples {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .example-item {
+            padding: 20px;
+            background: #fcf8f8;
+            border-radius: 10px;
+            border-left: 4px solid #e54646;
+        }
+        
+        .example-en {
+            font-size: 18px;
+            color: #482d2d;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+        
+        .example-ru {
+            color: #967171;
+            font-size: 16px;
+        }
+        
+        .synonyms-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .synonym-tag {
+            padding: 8px 16px;
+            background: #f9f1f1;
+            color: #694747;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .synonym-tag:hover {
+            background: #e54646;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .related-words {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .related-word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #fcf8f8;
+            border-radius: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s;
+        }
+        
+        .related-word-item:hover {
+            background: #f0e2e2;
+            transform: translateX(5px);
+        }
+        
+        .related-english {
+            font-weight: 600;
+            color: #482d2d;
+        }
+        
+        .related-translation {
+            color: #967171;
+        }
+
+        .word-left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .word-right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .example-count {
+            background: #e54646;
+            color: white;
+            font-size: 14px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 10px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .word-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .word-image {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .word-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .word-title {
+                font-size: 36px;
+            }
+            
+            .word-translation {
+                font-size: 24px;
+            }
+            
+            .word-transcription {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER (можно вынести в отдельный файл) -->
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">
+                <i class="fas fa-book-open logo-icon"></i>
+                <span class="logo-text">English Dictionary</span>
+            </a>
+            
+            <div class="user-menu">
+                <nav class="nav-menu">
+                    <a href="/" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Главная</span>
+                    </a>
+                </nav>
+                
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User123" alt="Аватар">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="word-detail-container">
+            <!-- КНОПКА НАЗАД -->
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Вернуться к словарю
+            </a>
+            
+            <!-- ЗАГОЛОВОК СЛОВА -->
+            <div class="word-header">
+                <div class="word-main-info">
+                    <h1 class="word-title">{{ word.english }}</h1>
+                    
+                    {% if word.transcription %}
+                    <div class="word-transcription">{{ word.transcription }}</div>
+                    {% endif %}
+                    
+                    <div class="word-translation">{{ word.translation }}</div>
+                    
+                    <div class="word-meta">
+                        {% if word.category %}
+                        <span class="word-tag tag-category">
+                            <i class="fas fa-tag"></i> {{ word.category }}
+                        </span>
+                        {% endif %}
+                        
+                        {% if word.part_of_speech %}
+                        <span class="word-tag tag-pos">
+                            <i class="fas fa-font"></i> {{ word.part_of_speech }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- ИЗОБРАЖЕНИЕ СЛОВА -->
+                <div class="word-image">
+                    {% if word.image_url %}
+                    <img src="{{ word.image_url }}" alt="{{ word.english }}">
+                    {% else %}
+                    <div style="width:100%; height:100%; background:linear-gradient(135deg, #ffe0e0 0%, #ff8f8f 100%); display:flex; align-items:center; justify-content:center; color:white; font-size:24px;">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- ОСНОВНОЕ СОДЕРЖИМОЕ -->
+            <div class="word-content">
+                <!-- ЛЕВАЯ КОЛОНКА -->
+                <div class="word-left-column">
+                    <!-- ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ -->
+                    {% if examples %}
+                    <div class="word-card">
+                        <h2 class="card-title">
+                            <i class="fas fa-comment-alt"></i>
+                            Примеры использования
+                            <span class="example-count">({{ examples|length }})</span>
+                        </h2>
+                        
+                        <div class="examples">
+                            {% for example in examples %}
+                            <div class="example-item">
+                                <div class="example-en">
+                                    <i class="fas fa-quote-left" style="color: #e54646; margin-right: 5px;"></i>
+                                    {{ example.en }}
+                                </div>
+                                {% if example.ru %}
+                                <div class="example-ru">
+                                    <i class="fas fa-language" style="color: #967171; margin-right: 5px;"></i>
+                                    {{ example.ru }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- СИНОНИМЫ -->
+                    {% if synonyms %}
+                    <div class="word-card">
+                        <h2 class="card-title">
+                            <i class="fas fa-sync-alt"></i>
+                            Синонимы
+                        </h2>
+                        
+                        <div class="synonyms-list">
+                            {% for synonym in synonyms %}
+                            <a href="/search?q={{ synonym }}" class="synonym-tag">{{ synonym }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- ПРАВАЯ КОЛОНКА -->
+                <div class="word-right-column">
+                    <!-- ПОХОЖИЕ СЛОВА -->
+                    {% if related_words %}
+                    <div class="word-card">
+                        <h2 class="card-title">
+                            <i class="fas fa-random"></i>
+                            Похожие слова
+                        </h2>
+                        
+                        <div class="related-words">
+                            {% for related in related_words %}
+                            <a href="/word/{{ related.id }}" class="related-word-item">
+                                <span class="related-english">{{ related.english }}</span>
+                                <span class="related-translation">{{ related.translation }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- СТАТИСТИКА -->
+                    <div class="word-card">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-bar"></i>
+                            Информация о слове
+                        </h2>
+                        
+                        <div style="color: #718096; line-height: 1.8;">
+                            <p><strong>ID в базе:</strong> {{ word.id }}</p>
+                            <p><strong>Добавлено:</strong> Недавно</p>
+                            <p><strong>Популярность:</strong> Часто используемое</p>
+                            <p><strong>Уровень:</strong> Начальный</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- FOOTER (можно вынести в отдельный файл) -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>English Dictionary</h3>
+                    <p>Изучайте английский с удовольствием!</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2025 English Dictionary</p>
+            </div>
+        </div>
+    </footer>
+    
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const wordTitle = document.querySelector('.word-title');
+    if (!wordTitle) return;
+
+    const pronunciationBtn = document.createElement('button');
+    pronunciationBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+    pronunciationBtn.style.cssText = `
+        margin-left: 15px;
+        background: #e54646;
+        color: white;
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 20px;
+    `;
+
+    function speakWord() {
+        if (!('speechSynthesis' in window)) {
+            alert('Браузер не поддерживает озвучивание');
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance("{{ word.english }}");
+
+        const voices = speechSynthesis.getVoices();
+        const enVoice = voices.find(v => v.lang.startsWith('en'));
+
+        if (enVoice) {
+            utterance.voice = enVoice;
+        }
+
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+    }
+
+    pronunciationBtn.addEventListener('click', speakWord);
+
+    // 👇 КЛЮЧЕВАЯ СТРОКА
+    speechSynthesis.onvoiceschanged = () => {};
+
+    wordTitle.appendChild(pronunciationBtn);
+});
+</script>
+
+</body>
+</html>
